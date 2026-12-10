@@ -1,4 +1,4 @@
-name: CI
+name: fakeCI
 on: 
     push:
         branches: "main"
