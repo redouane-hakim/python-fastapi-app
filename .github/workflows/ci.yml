@@ -79,3 +79,17 @@ jobs:
       - name: Terraform validate
         working-directory: ./terraform
         run: terraform validate
+  k8s-validate:
+    name: Validation des manifestes K8s
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Installer kubeconform
+        run: |
+          curl -sL https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz | tar xz
+          sudo mv kubeconform /usr/local/bin/
+
+      - name: Valider les manifestes
+        run: kubeconform -strict -summary -ignore-missing-schemas k8s/
