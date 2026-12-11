@@ -1,0 +1,33 @@
+name: Keep Alive - Relance OpenShift
+
+on:
+  schedule:
+    - cron: "0 6 * * *"    # 07:00 à Casablanca
+    - cron: "0 18 * * *"   # 19:00 à Casablanca
+  workflow_dispatch:        # permet aussi de le lancer à la main
+
+jobs:
+  relance:
+    name: Relancer l'application
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      NAMESPACE: ${{ vars.OPENSHIFT_NAMESPACE }}
+    steps:
+      - name: Configurer l'accès au cluster
+        run: |
+          mkdir -p ~/.kube
+          echo "${{ secrets.KUBECONFIG_CONTENT }}" > ~/.kube/config
+          chmod 600 ~/.kube/config
+          test -s ~/.kube/config || (echo "KUBECONFIG_CONTENT est vide" && exit 1)
+
+      - name: Remonter les réplicas
+        run: kubectl scale deployment/fastapi-deployment --replicas=2 -n "$NAMESPACE"
+
+      - name: Attendre que les pods soient prêts
+        run: kubectl rollout status deployment/fastapi-deployment -n "$NAMESPACE" --timeout=180s
+
+      - name: Vérifier l'application publique
+        run: |
+          HOST=$(kubectl get route fastapi-route -n "$NAMESPACE" -o jsonpath='{.spec.host}')
+          curl -f -s -o /dev/null "https://$HOST/docs" && echo "Application en ligne : https://$HOST"
