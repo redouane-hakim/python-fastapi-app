@@ -15,7 +15,7 @@ terraform {
 }
 provider "kubernetes" {
   config_path    = "~/.kube/config"
-  config_context = "redouanehk-dev/api-rm2-thpm-p1-openshiftapps-com:6443/redouanehk"
+  config_context = "ci"
   insecure       = true
 }
 variable "namespace_name" {
