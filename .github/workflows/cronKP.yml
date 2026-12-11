@@ -30,4 +30,5 @@ jobs:
       - name: Vérifier l'application publique
         run: |
           HOST=$(kubectl get route fastapi-route -n "$NAMESPACE" -o jsonpath='{.spec.host}')
-          curl -f -s -o /dev/null "https://$HOST/docs" && echo "Application en ligne : https://$HOST"
+          sleep 10
+          curl -I -f --retry 6 --retry-delay 10 --retry-all-errors "https://$HOST/docs"
